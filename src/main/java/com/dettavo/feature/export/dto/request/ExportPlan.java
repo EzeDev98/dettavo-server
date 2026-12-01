@@ -18,10 +18,6 @@ public record ExportPlan(UUID projectId, List<Input> inputs, List<Segment> segme
     public record Input(String clipId, String source, boolean hasVideo) {
     }
 
-    /**
-     * A kept stretch of input inputIndex, in seconds of that clip's own time. With video, startFrame and endFrame
-     * are the frame boundaries of the output rate it was snapped to.
-     */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Segment(String clipId, int inputIndex, double startSeconds, double endSeconds, Long startFrame, Long endFrame) {
 

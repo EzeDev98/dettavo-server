@@ -31,7 +31,6 @@ public class EditPlanner {
 
     private final ApplicationProperties properties;
 
-    /** One token of a clip: a word, or a pause (the lead-in, a gap between words, or the tail). Clip time. */
     private record Token(String id, boolean word, long startMs, long endMs) {
     }
 
