@@ -19,10 +19,11 @@ public class FilterGraphBuilder {
     public String build(ExportPlan plan) {
         ExportPlan.Video video = plan.video();
         double fadeSeconds = properties.export().audioFadeMs() / 1000.0;
+        double overlap = fadeSeconds / 2;
         List<ExportPlan.Segment> segments = plan.segments();
         int last = segments.size() - 1;
         StringBuilder graph = new StringBuilder();
-        StringBuilder concatInputs = new StringBuilder();
+        StringBuilder videoInputs = new StringBuilder();
 
         for (int index = 0; index <= last; index++) {
             ExportPlan.Segment segment = segments.get(index);
@@ -48,31 +49,62 @@ public class FilterGraphBuilder {
                             .append(",format=yuv420p,setsar=1");
                 }
                 graph.append("[v").append(index).append("];\n");
-                concatInputs.append("[v").append(index).append(']');
+                videoInputs.append("[v").append(index).append(']');
             }
 
-            // A segment shorter than two fades gets two halves.
+            // A cut inside one clip is crossfaded: each side reaches half a fade past the join, so the two overlap.
+            boolean crossfadeIn = crossfaded(segments, index - 1, overlap);
+            boolean crossfadeOut = crossfaded(segments, index, overlap);
+            double audioStart = segment.startSeconds() - (crossfadeIn ? overlap : 0);
+            double audioEnd = segment.endSeconds() + (crossfadeOut ? overlap : 0);
+            // A join between two clips has nothing to overlap, so it keeps its fades; a short segment gets two halves.
             double fade = Math.min(fadeSeconds, duration / 2);
             graph.append('[').append(segment.inputIndex()).append(":a:0]")
-                    .append("atrim=start=").append(start).append(":end=").append(end)
+                    .append("atrim=start=").append(number(audioStart)).append(":end=").append(number(audioEnd))
                     .append(",asetpts=PTS-STARTPTS")
                     .append(",aresample=").append(SAMPLE_RATE)
                     .append(",aformat=channel_layouts=stereo");
-            if (index > 0) {
+            if (index > 0 && !crossfadeIn) {
                 graph.append(",afade=t=in:st=0:d=").append(number(fade));
             }
-            if (index < last) {
-                graph.append(",afade=t=out:st=").append(number(duration - fade)).append(":d=").append(number(fade));
+            if (index < last && !crossfadeOut) {
+                graph.append(",afade=t=out:st=").append(number(audioEnd - audioStart - fade)).append(":d=").append(number(fade));
             }
             graph.append("[a").append(index).append("];\n");
-            concatInputs.append("[a").append(index).append(']');
         }
 
-        graph.append(concatInputs).append("concat=n=").append(segments.size())
-                .append(":v=").append(video != null ? 1 : 0).append(":a=1")
-                .append(video != null ? "[vout][aout]" : "[aout]")
-                .append('\n');
+        if (video != null) {
+            graph.append(videoInputs).append("concat=n=").append(segments.size()).append(":v=1:a=0[vout];\n");
+        }
+        graph.append(joined(graph, segments, 0, last, overlap)).append("anull[aout]\n");
         return graph.toString();
+    }
+
+    /** Joins the audio of segments first..last and returns the label of the result. Halves are joined first, so the graph stays shallow. */
+    private static String joined(StringBuilder graph, List<ExportPlan.Segment> segments, int first, int last, double overlap) {
+        if (first == last) {
+            return "[a" + first + "]";
+        }
+        int middle = (first + last) / 2;
+        String left = joined(graph, segments, first, middle, overlap);
+        String right = joined(graph, segments, middle + 1, last, overlap);
+        String label = "[j" + first + "_" + last + "]";
+        graph.append(left).append(right)
+                .append(crossfaded(segments, middle, overlap)
+                        ? "acrossfade=d=" + number(overlap * 2) + ":c1=qsin:c2=qsin"
+                        : "concat=n=2:v=0:a=1")
+                .append(label).append(";\n");
+        return label;
+    }
+
+    /** Whether the join after segment index is a cut inside one clip, where both sides have audio to overlap. */
+    private static boolean crossfaded(List<ExportPlan.Segment> segments, int index, double overlap) {
+        if (overlap <= 0 || index < 0 || index + 1 >= segments.size()) {
+            return false;
+        }
+        ExportPlan.Segment before = segments.get(index);
+        ExportPlan.Segment after = segments.get(index + 1);
+        return before.clipId().equals(after.clipId()) && after.startSeconds() - overlap >= 0;
     }
 
     static String number(double value) {
