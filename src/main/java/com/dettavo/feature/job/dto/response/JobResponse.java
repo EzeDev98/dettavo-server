@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.UUID;
 
+/** A snapshot of a job's state as sent to the client. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record JobResponse(
         UUID id,
@@ -25,7 +26,6 @@ public record JobResponse(
         Instant startedAt,
         Instant finishedAt) {
 
-    /** A finished or interrupted job known only from project.json. */
     public static JobResponse fromSummary(UUID projectId, JobSummary summary) {
         return new JobResponse(summary.id(), projectId, summary.clipId(), summary.type(), summary.status(), null, null,
                 null, null, summary.error(), summary.logFile(), null, summary.startedAt(), summary.finishedAt());

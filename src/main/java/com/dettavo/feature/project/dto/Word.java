@@ -1,5 +1,5 @@
 package com.dettavo.feature.project.dto;
 
-/** One spoken word, w00001 upward within its clip. Times are milliseconds on the clip's source. */
+/** One spoken word with its times on the clip, in milliseconds. */
 public record Word(String id, String text, long startMs, long endMs, double confidence) {
 }

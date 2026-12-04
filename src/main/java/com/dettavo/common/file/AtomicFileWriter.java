@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 
+/** Writes a file through a temporary file and an atomic rename, with an optional backup. */
 @Component
 public class AtomicFileWriter {
 
@@ -44,7 +45,6 @@ public class AtomicFileWriter {
             try {
                 Files.deleteIfExists(temporary);
             } catch (IOException ignored) {
-                // The temporary file is removed on the next startup.
             }
             throw new UncheckedIOException("Cannot write " + target, e);
         }

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import java.nio.file.Path;
 import java.util.UUID;
 
+/** Paths of a clip's transcription audio and whisper chunk files. */
 @Component
 @RequiredArgsConstructor
 public class TranscriptionFiles {

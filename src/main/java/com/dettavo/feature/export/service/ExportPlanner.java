@@ -24,6 +24,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/** Builds the export plan from the edit plan, snapping video segments to the output frame rate. */
 @Component
 @RequiredArgsConstructor
 public class ExportPlanner {
@@ -101,7 +102,6 @@ public class ExportPlanner {
         int width = sideways ? source.height() : source.width();
         int height = sideways ? source.width() : source.height();
         double rate = source.fps() != null && source.fps() > 0 ? source.fps() : DEFAULT_FRAMES_PER_SECOND;
-        // yuv420p needs even dimensions.
         return new ExportPlan.Video(width - width % 2, height - height % 2, rate);
     }
 }

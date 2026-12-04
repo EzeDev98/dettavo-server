@@ -11,13 +11,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
+/** Reads the header of a 16-bit PCM WAV file and writes slices of its audio. */
 public record WavAudio(int sampleRate, int channels, int bitsPerSample, long dataOffset, long dataBytes) {
 
     private static final int PCM = 1;
     private static final int HEADER_BYTES = 44;
     private static final long UNKNOWN_SIZE = 0xFFFFFFFFL;
 
-    /** Reads the header. Fails if the file is not 16-bit PCM WAV. */
     public static WavAudio read(Path file) {
         try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ)) {
             ByteBuffer riff = bytes(channel, 0, 12);
@@ -64,13 +64,11 @@ public record WavAudio(int sampleRate, int channels, int bitsPerSample, long dat
         return dataBytes * 1000 / ((long) sampleRate * blockAlign());
     }
 
-    /** The byte offset of a time inside the samples, on a whole frame. */
     public long byteOffsetOf(long ms) {
         long offset = ms * sampleRate / 1000 * blockAlign();
         return Math.clamp(offset, 0, dataBytes);
     }
 
-    /** Writes [startMs, endMs) of source to target as its own WAV file, through a .partial file. */
     public void writeSlice(Path source, long startMs, long endMs, Path target) {
         long from = byteOffsetOf(startMs);
         long length = byteOffsetOf(endMs) - from;

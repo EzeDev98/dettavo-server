@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 
+/** Deletes leftover temporary, partial and filter graph files at startup. */
 @Slf4j
 @Component
 @RequiredArgsConstructor

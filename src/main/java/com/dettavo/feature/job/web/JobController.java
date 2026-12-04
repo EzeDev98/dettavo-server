@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
+/** Endpoints to read and cancel a job. */
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Jobs", description = "Job state and cancelling")

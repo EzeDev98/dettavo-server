@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.util.UUID;
 import java.util.function.DoubleConsumer;
 
+/** Runs the prepare job: probe, audio extraction, thumbnail and playback proxy. */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -44,12 +45,10 @@ public class ClipPreparationService {
     private final ProxyService proxyService;
     private final TranscriptionService transcriptionService;
 
-    /** Queues PREPARE_MEDIA for a clip whose upload has finished. 409 if the clip already has a job. */
     public JobResponse queue(UUID projectId, String clipId) {
         return jobService.submit(JobType.PREPARE_MEDIA, projectId, clipId, context -> prepare(context, projectId, clipId)).snapshot();
     }
 
-    /** POST .../prepare: rebuilds the clip's cache. 409 if the clip has no uploaded file yet. */
     public JobResponse rebuild(UUID projectId, String clipId) {
         Clip clip = projectStore.load(projectId).findClip(clipId)
                 .orElseThrow(() -> new ClipNotFoundException(projectId, clipId));
@@ -59,7 +58,6 @@ public class ClipPreparationService {
         return queue(projectId, clipId);
     }
 
-    /** After a restart nothing is uploading or preparing: an interrupted upload starts again, a preparation fails. */
     @EventListener(ApplicationStartedEvent.class)
     public void recoverInterruptedClips() {
         for (Project project : projectStore.list()) {
@@ -146,7 +144,6 @@ public class ClipPreparationService {
         return true;
     }
 
-    /** Reports one stage's 0..1 progress as its share of the whole job. */
     private static DoubleConsumer stage(JobContext context, double start, double share, String label) {
         context.progress(start, label);
         return fraction -> context.progress(start + share * fraction, label);

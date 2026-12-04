@@ -1,5 +1,6 @@
 package com.dettavo.common.exception;
 
+/** Machine-readable codes carried by every error response. */
 public enum ErrorCode {
     INVALID_REQUEST,
     HOST_NOT_ALLOWED,

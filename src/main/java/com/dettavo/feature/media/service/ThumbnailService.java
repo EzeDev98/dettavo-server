@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 
+/** Captures one frame of a video clip as its thumbnail. */
 @Service
 @RequiredArgsConstructor
 public class ThumbnailService {
@@ -18,7 +19,6 @@ public class ThumbnailService {
 
     private final FfmpegRunner ffmpegRunner;
 
-    /** Returns false if cancelled. */
     public boolean capture(Path source, Path target, long durationMs, Path logFile, CancellationToken cancellationToken) {
         double seconds = Math.min(Math.round(durationMs * POSITION), LATEST_MS) / 1000.0;
         List<String> arguments = List.of(

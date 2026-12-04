@@ -1,5 +1,6 @@
 package com.dettavo.common.exception;
 
+/** Thrown when the disk lacks room for an upload plus the reserve. */
 public class InsufficientDiskSpaceException extends RuntimeException {
 
     private final long requiredBytes;

@@ -5,10 +5,7 @@ import com.dettavo.common.process.ToolInventory;
 import java.util.List;
 import java.util.Map;
 
-/**
- * The answer to GET /system/status: every tool, encoder and model the server needs, with
- * anything missing listed with its fix. ready is true when nothing is missing.
- */
+/** The tools, encoders and model the service needs, and whether everything is ready. */
 public record SystemStatusResponse(boolean ready,
                                    ToolInventory.Tool ffmpeg,
                                    ToolInventory.Tool ffprobe,

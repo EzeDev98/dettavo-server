@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Splits a clip's audio into overlapping chunks for transcription. */
 @Component
 public class ChunkPlanner {
 
@@ -19,7 +20,6 @@ public class ChunkPlanner {
 
     public record Chunk(int number, long startMs, long endMs, long keepFromMs, long keepUntilMs) {
 
-        /** chunk-0001: the name of its WAV and JSON files in cache/whisper/. */
         public String baseName() {
             return String.format("chunk-%04d", number);
         }
@@ -33,7 +33,6 @@ public class ChunkPlanner {
         }
     }
 
-    /** No chunks for empty audio. A 25-minute clip gives 0:00-10:00, 9:58-20:00 and 19:58-25:00. */
     public List<Chunk> plan(long durationMs) {
         int count = (int) ((durationMs + chunkMs - 1) / chunkMs);
         List<Chunk> chunks = new ArrayList<>(count);

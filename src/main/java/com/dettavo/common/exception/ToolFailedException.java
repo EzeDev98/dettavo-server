@@ -3,6 +3,7 @@ package com.dettavo.common.exception;
 import java.nio.file.Path;
 import java.util.List;
 
+/** Thrown when a native tool cannot start, exits with an error or times out. */
 public class ToolFailedException extends RuntimeException {
 
     private final String tool;
@@ -20,12 +21,10 @@ public class ToolFailedException extends RuntimeException {
         return tool;
     }
 
-    /** May be null when the run was not logged to a file. */
     public Path getLogFile() {
         return logFile;
     }
 
-    /** The last lines the tool wrote to standard error, oldest first. */
     public List<String> getStandardErrorTail() {
         return standardErrorTail;
     }

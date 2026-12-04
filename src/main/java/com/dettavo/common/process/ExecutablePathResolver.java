@@ -8,11 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Finds a program's absolute path: the configured path when one is set, otherwise the first
- * match in {@code app.tools.search-path}. Processes started outside a terminal often get a
- * short PATH, so the server never relies on the inherited one.
- */
+/** Finds a program's absolute path from its configured path or the tool search path. */
 @Component
 public class ExecutablePathResolver {
 
@@ -36,7 +32,6 @@ public class ExecutablePathResolver {
         return Optional.empty();
     }
 
-    /** The PATH given to every child process. */
     public String searchPathValue() {
         return String.join(":", searchPath);
     }

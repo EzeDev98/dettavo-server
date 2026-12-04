@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
+/** Development endpoint that returns a project's edit plan. */
 @Profile("dev")
 @RestController
 @RequiredArgsConstructor

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Endpoint that reports the tools, encoders and model found on this machine. */
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "System", description = "Tools, encoders and model")

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
+/** Endpoint to retry a clip's transcription. */
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Transcription", description = "Transcribing a clip")

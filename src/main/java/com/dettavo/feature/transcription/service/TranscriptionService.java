@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/** Runs the transcribe job: whisper on each chunk, then word clean-up, pause refinement and paragraphs. */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -50,7 +51,6 @@ public class TranscriptionService {
     private final ParagraphBuilder paragraphBuilder;
     private final ApplicationProperties properties;
 
-    /** Called at the end of a successful PREPARE_MEDIA for a clip that has no transcript yet. */
     public void queueAfter(JobContext preparation) {
         UUID projectId = preparation.projectId();
         String clipId = preparation.clipId();
@@ -72,10 +72,6 @@ public class TranscriptionService {
         return queue(projectId, clipId).snapshot();
     }
 
-    /**
-     * After a restart, a clip that was transcribing, or was prepared but never transcribed, is queued again and
-     * resumes from its finished chunks. A clip whose last transcription was cancelled is left as it is.
-     */
     @EventListener(ApplicationReadyEvent.class)
     public void resumeAfterRestart() {
         for (Project project : projectStore.list()) {
@@ -105,7 +101,6 @@ public class TranscriptionService {
         try {
             finished = run(context, projectId, clipId, logFile);
         } finally {
-            // A server shutdown interrupts the job: the clip stays TRANSCRIBING and resumes on the next start.
             if (!finished && !Thread.currentThread().isInterrupted()) {
                 setState(projectId, clipId, context.isCancelled() ? ClipState.PREPARED : ClipState.FAILED);
             }
@@ -166,7 +161,6 @@ public class TranscriptionService {
         return true;
     }
 
-    /** Cuts one chunk WAV, runs whisper on it and deletes the WAV. Returns false if cancelled. */
     private boolean transcribeChunk(JobContext context, Path audio, WavAudio wav, ChunkPlanner.Chunk chunk, Path json,
                                     Path logFile, int index, int total, String stage) {
         Path chunkAudio = transcriptionFiles.chunkAudio(context.projectId(), context.clipId(), chunk);

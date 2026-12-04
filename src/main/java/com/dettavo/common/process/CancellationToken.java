@@ -2,7 +2,7 @@ package com.dettavo.common.process;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Set once by whoever wants a running job stopped; checked by the process runner. */
+/** A flag that asks a running job or process to stop. */
 public class CancellationToken {
 
     private final AtomicBoolean cancelled = new AtomicBoolean();
@@ -15,7 +15,6 @@ public class CancellationToken {
         return cancelled.get();
     }
 
-    /** For runs nobody can cancel, such as tool checks at startup. */
     public static CancellationToken none() {
         return new CancellationToken();
     }

@@ -20,11 +20,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * Finds FFmpeg, FFprobe and whisper-cli at startup, reads their versions and FFmpeg's
- * encoders, and checks the whisper model. Missing tools never stop the server; they are
- * listed so the client can show what to install.
- */
+/** Finds FFmpeg, FFprobe, whisper-cli and the speech model and reads their versions. */
 @Slf4j
 @Component
 public class ToolLocator {
@@ -68,13 +64,11 @@ public class ToolLocator {
         }
     }
 
-    /** The last detection, running one first if none has run yet. */
     public ToolInventory inventory() {
         ToolInventory current = inventory;
         return current != null ? current : detect();
     }
 
-    /** Looks for every tool again, for example after running install-tools.sh. */
     public synchronized ToolInventory detect() {
         List<ToolInventory.MissingItem> missing = new ArrayList<>();
 
@@ -183,7 +177,6 @@ public class ToolLocator {
         return new ToolInventory.Model(path.toString(), present, size);
     }
 
-    /** Runs a short check and returns standard output and standard error together. */
     private List<String> run(List<String> command) {
         List<String> lines = new ArrayList<>();
         nativeProcessRunner.run(new ProcessSpecification(command, null, CHECK_TIMEOUT,

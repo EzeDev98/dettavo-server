@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 
+/** Streams an uploaded file to the clip's source folder, probes it and queues its preparation. */
 @Slf4j
 @Service
 @RequiredArgsConstructor

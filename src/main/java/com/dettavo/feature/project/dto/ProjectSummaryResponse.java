@@ -8,10 +8,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-/**
- * One card on the home page: name, clip count, timeline length (the unedited length of the clips on
- * the timeline) and the clip whose thumbnail the card shows, preferring timeline clips.
- */
+/** A project's card on the home page. */
 public record ProjectSummaryResponse(
         UUID id,
         String name,

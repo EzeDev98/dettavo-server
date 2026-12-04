@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+/** Endpoints to start an export and to list, download and reveal finished exports. */
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Export", description = "Export the edited timeline as one file, then list, download and reveal exports")

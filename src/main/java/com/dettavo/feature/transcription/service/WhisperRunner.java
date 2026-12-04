@@ -20,6 +20,7 @@ import java.util.function.DoubleConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/** Runs whisper-cli on one audio chunk and reports its progress. */
 @Component
 public class WhisperRunner {
 
@@ -39,20 +40,14 @@ public class WhisperRunner {
         this.modelFile = properties.tools().whisperModel();
     }
 
-    /** "small.en" from ggml-small.en.bin: stored with the transcript, and the --dtw preset name. */
     public String modelName() {
         return modelFile.getFileName().toString().replaceFirst("^ggml-", "").replaceFirst("\\.bin$", "");
     }
 
-    /** Whether word starts should come from DTW token times. */
     public boolean usesDtw() {
         return settings.dtw();
     }
 
-    /**
-     * Transcribes audio into target (cache/whisper/chunk-NNNN.json). onProgress gets 0..1 for this chunk.
-     * Returns false if cancelled, leaving no JSON behind.
-     */
     public boolean transcribe(Path audio, Path target, Path logFile,
                               CancellationToken cancellationToken, DoubleConsumer onProgress) {
         String name = target.getFileName().toString();
@@ -92,7 +87,6 @@ public class WhisperRunner {
                 "-pp",
                 "-of", outputBase.toString()));
         if (settings.beamSize() > 0) {
-            // Weighs several candidate transcriptions, so short repeated words ("I I", "so so") are kept more often.
             command.addAll(List.of("-bs", String.valueOf(settings.beamSize())));
         }
         if (settings.dtw()) {
@@ -102,7 +96,6 @@ public class WhisperRunner {
             case MAX_CONTEXT_ZERO -> command.addAll(List.of("-mc", "0"));
             case VAD -> command.addAll(List.of("--vad", "-vm", vadModel().toString()));
             case NONE -> {
-                // Unguarded; the normalizer still drops a phrase repeated three or more times in a row.
             }
         }
         return command;

@@ -13,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
 import java.nio.file.Path;
 import java.util.List;
 
+/** Typed, validated view of the app.* settings. */
 @Validated
 @ConfigurationProperties(prefix = "app")
 public record ApplicationProperties(
@@ -50,7 +51,6 @@ public record ApplicationProperties(
                                 @Min(1) int paragraphPauseMs,
                                 @Min(1) int paragraphMaxWords) {
 
-        /** What stops whisper repeating one phrase: nothing, -mc 0, or voice activity detection. */
         public enum LoopGuard {
             NONE,
             MAX_CONTEXT_ZERO,
@@ -77,7 +77,6 @@ public record ApplicationProperties(
     public record Disk(@Min(0) long reserveBytes) {
     }
 
-    /** Host names accepted in the Host header, and the client origins allowed to call the API. */
     public record Security(@NotEmpty List<String> allowedHosts,
                            @NotEmpty List<String> allowedOrigins) {
     }

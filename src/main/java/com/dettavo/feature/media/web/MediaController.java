@@ -33,6 +33,7 @@ import java.nio.file.Path;
 import java.util.UUID;
 import java.util.function.Function;
 
+/** Endpoints to rebuild a clip's cache and to serve its proxy, thumbnail, levels and filmstrip. */
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Media", description = "Uploading, preparing and serving a clip's media")
@@ -101,7 +102,6 @@ public class MediaController {
         return file;
     }
 
-    /** Spring answers a Range header on a Resource body with 206 and Content-Range. */
     private static ResponseEntity<Resource> serve(Path file, MediaType type, WebRequest request) {
         String eTag = eTagOf(file);
         if (request.checkNotModified(eTag)) {

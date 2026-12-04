@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/** Adds a clip after a disk space check, and deletes a clip with its jobs, edits and files. */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -37,7 +38,6 @@ public class ClipService {
     private final ApplicationProperties properties;
     private final JobService jobService;
 
-    /** Adds an EMPTY clip with the next id, ready for its upload. It goes to the tray, not the timeline. */
     public Clip add(UUID projectId, AddClipRequest request) {
         requireDiskSpace(request.sizeBytes());
         Project updated = projectStore.update(projectId, project -> {
@@ -58,10 +58,6 @@ public class ClipService {
         return added;
     }
 
-    /**
-     * Cancels the clip's jobs, removes the clip, its timeline entry and its edits, then deletes its folder. Returns
-     * the saved project.
-     */
     public Project delete(UUID projectId, String clipId) {
         jobService.cancelClipJobs(projectId, clipId);
         Project updated = projectStore.update(projectId, project -> {

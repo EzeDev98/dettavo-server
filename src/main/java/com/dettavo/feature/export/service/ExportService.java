@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/** Runs an export job: writes the filter graph, encodes with FFmpeg and checks the result. */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -47,12 +48,10 @@ public class ExportService {
     private final ClipFiles clipFiles;
     private final JobService jobService;
 
-    /** POST /projects/{id}/export. 409 while a timeline clip is not READY; 400 when nothing is left to export. */
     public JobResponse start(UUID projectId, ExportRequest request) {
         return start(projectId, request, false);
     }
 
-    /** brokenForTest (development only): the graph leaves out the last segment, so the final check must fail. */
     public JobResponse start(UUID projectId, ExportRequest request, boolean brokenForTest) {
         Project project = projectStore.load(projectId);
         ExportPlan plan = exportPlanner.plan(project, request.format());
@@ -90,7 +89,6 @@ public class ExportService {
         }
     }
 
-    // ffmpeg -nostdin -hide_banner -y -i <clip> ... <graph flag> <graph file> -map [vout] -map [aout] <encoder> -f <fmt>
     private List<String> arguments(ExportPlan plan, Path graphFile, ExportRequest request) {
         List<String> arguments = new ArrayList<>();
         plan.inputs().forEach(input -> arguments.addAll(List.of("-i", input.source())));

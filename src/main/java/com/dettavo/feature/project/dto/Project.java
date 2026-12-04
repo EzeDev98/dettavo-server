@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+/** A project as stored in project.json: clips, edits and recent job summaries. */
 @Builder(toBuilder = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Project(
@@ -19,7 +20,6 @@ public record Project(
         int nextClipNumber,
         List<Clip> clips,
         Edits edits,
-        /* The last 20 job summaries; any left RUNNING are marked FAILED on startup. */
         List<JobSummary> jobs) {
 
     public static final int SCHEMA_VERSION = 2;

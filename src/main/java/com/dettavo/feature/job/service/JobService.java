@@ -29,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/** Queues heavy jobs, runs them in order, cancels them and records how they ended. */
 @Slf4j
 @Service
 public class JobService {
@@ -41,7 +42,6 @@ public class JobService {
     private final JobEventBroadcaster broadcaster;
     private final ExecutorService heavyExecutor;
     private final Map<UUID, Job> jobs = new ConcurrentHashMap<>();
-    /** Jobs waiting to run, in queue order. Guarded by this. */
     private final List<Job> waiting = new ArrayList<>();
     private volatile boolean shuttingDown;
 
@@ -52,12 +52,10 @@ public class JobService {
                 Thread.ofPlatform().name("heavy-job-", 1).factory());
     }
 
-    /** Queues a job. 409 if the clip already has a queued or running job, or the project an export. */
     public Job submit(JobType type, UUID projectId, String clipId, JobWork work) {
         return submit(type, projectId, clipId, work, null);
     }
 
-    /** Queues a clip's next job from inside its running job, such as TRANSCRIBE at the end of PREPARE_MEDIA. */
     public Job submitFollowUp(JobContext running, JobType type, JobWork work) {
         return submit(type, running.projectId(), running.clipId(), work, running.jobId());
     }
@@ -82,7 +80,6 @@ public class JobService {
         return find(jobId).snapshot();
     }
 
-    /** A queued job is cancelled at once; a running one is asked to stop and ends CANCELLED shortly after. */
     public JobResponse cancel(UUID jobId) {
         Job job = find(jobId);
         boolean wasQueued;
@@ -115,7 +112,6 @@ public class JobService {
                 .forEach(this::cancel);
     }
 
-    /** Every job of a project: the summaries in project.json, overlaid with the jobs in memory. */
     public List<JobResponse> projectJobs(UUID projectId) {
         Project project = projectStore.load(projectId);
         Map<UUID, JobResponse> byId = new LinkedHashMap<>();
@@ -145,7 +141,6 @@ public class JobService {
         }
     }
 
-    /** Stopping the server leaves a running job RUNNING in project.json, so the next start marks it interrupted. */
     @PreDestroy
     public void shutdown() {
         shuttingDown = true;
@@ -207,7 +202,6 @@ public class JobService {
         }
     }
 
-    /** Waiting jobs are numbered 1 upward; with one job running, a job's number is how many jobs are ahead of it. */
     private void renumberQueue() {
         for (int index = 0; index < waiting.size(); index++) {
             Job job = waiting.get(index);

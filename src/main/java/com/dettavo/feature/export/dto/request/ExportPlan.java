@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+/** The inputs, segments and output picture of one export. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ExportPlan(UUID projectId, List<Input> inputs, List<Segment> segments, Video video, long editedMs) {
 
@@ -14,7 +15,6 @@ public record ExportPlan(UUID projectId, List<Input> inputs, List<Segment> segme
         segments = List.copyOf(segments);
     }
 
-    /** One FFmpeg input: a timeline clip's original file. */
     public record Input(String clipId, String source, boolean hasVideo) {
     }
 
@@ -26,7 +26,6 @@ public record ExportPlan(UUID projectId, List<Input> inputs, List<Segment> segme
         }
     }
 
-    /** The output picture: the first video clip's upright size, rounded down to even numbers, and its frame rate. */
     public record Video(int width, int height, double framesPerSecond) {
     }
 

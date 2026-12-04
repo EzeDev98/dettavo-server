@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
+/** Lists finished exports, resolves one for download and shows it in Finder. */
 @Service
 @RequiredArgsConstructor
 public class ExportFileService {
@@ -42,7 +43,6 @@ public class ExportFileService {
         return exportFiles.existing(projectId, fileName);
     }
 
-    /** open -R selects the file in a Finder window. The path is resolved inside the workspace first. */
     public void reveal(UUID projectId, String fileName) {
         Path file = file(projectId, fileName);
         nativeProcessRunner.run(ProcessSpecification.of(List.of(OPEN, "-R", file.toString()), REVEAL_TIMEOUT), CancellationToken.none());

@@ -20,6 +20,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
+/** Sends job changes to subscribers as server-sent events, throttled, with heartbeats. */
 @Slf4j
 @Component
 public class JobEventBroadcaster {
@@ -51,12 +52,10 @@ public class JobEventBroadcaster {
         return emitter;
     }
 
-    /** Progress: sent on the next tick. */
     public void changed(Job job) {
         pending.add(job);
     }
 
-    /** A status or queue change: sent at once. */
     public void changedNow(Job job) {
         pending.remove(job);
         deliver(job.snapshot());
@@ -69,7 +68,6 @@ public class JobEventBroadcaster {
             try {
                 emitter.complete();
             } catch (RuntimeException ignored) {
-                // The connection is already gone.
             }
         });
     }
@@ -114,7 +112,6 @@ public class JobEventBroadcaster {
         }
     }
 
-    /** No timeout: the stream stays open until the browser closes it. */
     private SseEmitter register(Map<UUID, Set<SseEmitter>> subscribers, UUID key) {
         SseEmitter emitter = new SseEmitter(0L);
         Set<SseEmitter> emitters = subscribers.computeIfAbsent(key, id -> ConcurrentHashMap.newKeySet());

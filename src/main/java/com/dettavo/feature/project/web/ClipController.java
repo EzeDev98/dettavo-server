@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.net.URI;
 import java.util.UUID;
 
+/** Endpoints to add and delete the clips of a project. */
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Clips", description = "Add and delete the clips of a project")

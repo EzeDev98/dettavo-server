@@ -16,10 +16,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
 
-/**
- * Runs FFmpeg for one output file. The output goes to a .partial file that is renamed only when FFmpeg
- * succeeds; progress comes from the out_time_us= lines of -progress pipe:1, divided by the source duration.
- */
+/** Runs FFmpeg into a partial file, reports progress and renames the file on success. */
 @Component
 @RequiredArgsConstructor
 public class FfmpegRunner {
@@ -46,10 +43,6 @@ public class FfmpegRunner {
         return toolLocator.inventory().filterGraphFlag();
     }
 
-    /**
-     * Runs ffmpeg with the given arguments (everything between "-y" and the output) and renames the result
-     * to target. Returns false if the run was cancelled, leaving nothing behind.
-     */
     public boolean runToFile(List<String> arguments, Path target, long durationMs, Path logFile,
                              CancellationToken cancellationToken, DoubleConsumer onProgress) {
         Path partial = ClipFiles.partialOf(target);
@@ -90,7 +83,6 @@ public class FfmpegRunner {
                     long microseconds = Long.parseLong(line.substring(OUT_TIME.length()).trim());
                     onProgress.accept(Math.clamp(microseconds / 1000.0 / durationMs, 0.0, 1.0));
                 } catch (NumberFormatException ignored) {
-                    // "N/A" before the first frame.
                 }
             } else if (line.equals(PROGRESS_END)) {
                 onProgress.accept(1.0);

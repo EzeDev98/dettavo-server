@@ -13,12 +13,12 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 
+/** Tightens word edges onto the speech found in the audio energy. */
 @Component
 public class PauseRefiner {
 
     private static final int FRAME_MS = 10;
     private static final int BUFFER_BYTES = 1 << 16;
-    /** About -60 dBFS: digital silence would otherwise give a threshold of 0 and nothing would ever be quiet. */
     private static final double MINIMUM_THRESHOLD = 0.001;
 
     private final ApplicationProperties.Transcription settings;
@@ -53,7 +53,6 @@ public class PauseRefiner {
         return word.withTimes(start, end);
     }
 
-    /** Whether any 10 ms frame inside the word is loud: without one there is nothing to tighten the edges onto. */
     private static boolean hasSound(TimedWord word, double[] energy, double threshold) {
         int first = (int) Math.max(0, word.startMs() / FRAME_MS);
         int last = (int) Math.min((word.endMs() - 1) / FRAME_MS, energy.length - 1);
@@ -65,7 +64,6 @@ public class PauseRefiner {
         return false;
     }
 
-    /** Steps forwards from the start while quiet, never past limit; the new start is the first loud frame minus the lead-in. */
     private long refinedStart(long startMs, long limitMs, double[] energy, double threshold) {
         int frame = (int) (startMs / FRAME_MS);
         if (frame >= energy.length) {
@@ -81,7 +79,6 @@ public class PauseRefiner {
         return Math.max((long) first * FRAME_MS - settings.leadInMs(), startMs);
     }
 
-    /** Steps backwards from the end while quiet, never past limit; the new end is the last loud frame plus the hangover. */
     private long refinedEnd(long endMs, long limitMs, double[] energy, double threshold) {
         int frame = (int) Math.min((endMs - 1) / FRAME_MS, energy.length - 1);
         if (frame < 0) {
@@ -97,7 +94,6 @@ public class PauseRefiner {
         return Math.min((long) (last + 1) * FRAME_MS + settings.hangoverMs(), endMs);
     }
 
-    /** Noise floor = the configured percentile of all frame energies; speech threshold = floor x factor. */
     private double threshold(double[] energy) {
         double[] sorted = energy.clone();
         Arrays.sort(sorted);
@@ -105,7 +101,6 @@ public class PauseRefiner {
         return Math.max(sorted[index] * settings.speechFactor(), MINIMUM_THRESHOLD);
     }
 
-    /** RMS of each 10 ms frame, on samples scaled to -1..1. Multi-channel audio is read as interleaved samples. */
     static double[] frameEnergies(Path audio, WavAudio wav) {
         int frameBytes = wav.sampleRate() * FRAME_MS / 1000 * wav.blockAlign();
         int frames = (int) (wav.dataBytes() / frameBytes);

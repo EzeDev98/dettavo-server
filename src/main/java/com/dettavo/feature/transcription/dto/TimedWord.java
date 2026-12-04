@@ -1,6 +1,6 @@
 package com.dettavo.feature.transcription.dto;
 
-/** A word before it gets its id. Times are milliseconds on the clip's own source timeline. */
+/** A transcribed word with its times, before it gets an id. */
 public record TimedWord(String text, long startMs, long endMs, double confidence) {
 
     public static final long MIN_DURATION_MS = 20;

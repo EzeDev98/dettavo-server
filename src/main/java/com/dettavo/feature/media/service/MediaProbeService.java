@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/** Reads a media file's streams and duration with ffprobe. */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -59,7 +60,6 @@ public class MediaProbeService {
         }
     }
 
-    /** The source fields from ffprobe; fileName and bytes are left for the caller to keep. */
     public ClipSource probe(Path source, Path logFile, CancellationToken cancellationToken) {
         StringBuilder json = new StringBuilder();
         List<String> command = List.of(ffmpegRunner.ffprobe().toString(), "-v", "error", "-print_format", "json",
@@ -114,7 +114,6 @@ public class MediaProbeService {
         }
     }
 
-    /** "30000/1001" -> 29.97; "0/0" -> null. */
     private static Double frameRate(String fraction) {
         if (fraction == null || !fraction.contains("/")) {
             return null;
@@ -129,7 +128,6 @@ public class MediaProbeService {
         }
     }
 
-    /** The display matrix side data, or the older rotate tag; 0 when neither is there. */
     private static int rotation(ProbeStream stream) {
         if (stream.sideDataList() != null) {
             for (Map<String, Object> sideData : stream.sideDataList()) {

@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.UUID;
 
-/** A job as remembered in project.json, so a restart still shows how the last jobs ended. */
+/** A job as recorded in project.json. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record JobSummary(
         UUID id,
@@ -19,7 +19,6 @@ public record JobSummary(
         Instant startedAt,
         Instant finishedAt) {
 
-    /** A job the server was running when it stopped. */
     public JobSummary interrupted(String reason, Instant at) {
         return new JobSummary(id, clipId, type, JobStatus.FAILED, reason, logFile, startedAt, at);
     }

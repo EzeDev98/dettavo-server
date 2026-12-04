@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
 
-/** Development-only sleep jobs, to check the queue, cancelling and events before there is any media. */
+/** Development endpoint that queues a sleep job on a clip. */
 @Profile("dev")
 @RestController
 @RequiredArgsConstructor

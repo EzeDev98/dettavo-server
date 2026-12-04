@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-/** What a job's work sees: which clip it is for, its cancellation token, and where to report progress. */
+/** What a job's work sees: its clip, its cancellation token and where to report progress. */
 public final class JobContext {
 
     private final Job job;
@@ -37,13 +37,11 @@ public final class JobContext {
         return job.cancellationToken().isCancelled();
     }
 
-    /** fraction runs from 0 to 1; stage is a short label such as "Extracting audio" (null keeps the last one). */
     public void progress(double fraction, String stage) {
         job.progress(fraction, stage);
         onChange.accept(job);
     }
 
-    /** The ETA is measured from here on: work done before this point, such as reused chunks, took no time. */
     public void restartEstimate() {
         job.restartEstimate();
     }

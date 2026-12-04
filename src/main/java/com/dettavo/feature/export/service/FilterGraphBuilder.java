@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Locale;
 
+/** Writes the FFmpeg filter graph that trims, joins and fades the kept segments. */
 @Component
 @RequiredArgsConstructor
 public class FilterGraphBuilder {
@@ -52,12 +53,10 @@ public class FilterGraphBuilder {
                 videoInputs.append("[v").append(index).append(']');
             }
 
-            // A cut inside one clip is crossfaded: each side reaches half a fade past the join, so the two overlap.
             boolean crossfadeIn = crossfaded(segments, index - 1, overlap);
             boolean crossfadeOut = crossfaded(segments, index, overlap);
             double audioStart = segment.startSeconds() - (crossfadeIn ? overlap : 0);
             double audioEnd = segment.endSeconds() + (crossfadeOut ? overlap : 0);
-            // A join between two clips has nothing to overlap, so it keeps its fades; a short segment gets two halves.
             double fade = Math.min(fadeSeconds, duration / 2);
             graph.append('[').append(segment.inputIndex()).append(":a:0]")
                     .append("atrim=start=").append(number(audioStart)).append(":end=").append(number(audioEnd))
@@ -80,7 +79,6 @@ public class FilterGraphBuilder {
         return graph.toString();
     }
 
-    /** Joins the audio of segments first..last and returns the label of the result. Halves are joined first, so the graph stays shallow. */
     private static String joined(StringBuilder graph, List<ExportPlan.Segment> segments, int first, int last, double overlap) {
         if (first == last) {
             return "[a" + first + "]";
@@ -97,7 +95,6 @@ public class FilterGraphBuilder {
         return label;
     }
 
-    /** Whether the join after segment index is a cut inside one clip, where both sides have audio to overlap. */
     private static boolean crossfaded(List<ExportPlan.Segment> segments, int index, double overlap) {
         if (overlap <= 0 || index < 0 || index + 1 >= segments.size()) {
             return false;

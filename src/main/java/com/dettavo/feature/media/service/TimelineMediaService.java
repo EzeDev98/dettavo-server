@@ -29,17 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * What the timeline draws inside each clip block: the audio level (the waveform, also used to find silences) and,
- * for a video clip, a filmstrip of frames. Both are cache files made on first request, so clips prepared before this
- * existed get them too, and both go when the clip's cache is rebuilt.
- * <ul>
- *   <li>cache/levels.bin: one byte per frame of 1000 / app.peaks.per-second ms, the RMS level of cache/audio16k.wav
- *   in dB, from -60 dB (0) to 0 dB (255). Fast enough to make inside the request.</li>
- *   <li>cache/filmstrip.jpg: frames of cache/proxy.mp4 tiled into one image. Made in the background from keyframes
- *   only; the manifest says BUILDING until it is there.</li>
- * </ul>
- */
+/** Builds and serves a clip's audio levels and filmstrip for the timeline. */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -58,7 +48,6 @@ public class TimelineMediaService {
     private final ApplicationProperties properties;
 
     private final Map<Path, Object> levelLocks = new ConcurrentHashMap<>();
-    /** Filmstrips being made, and those whose making failed, keyed by "<proxy path>:<proxy size>-<modified>". */
     private final Map<String, Boolean> filmstripsBuilding = new ConcurrentHashMap<>();
     private final Map<String, Boolean> filmstripsFailed = new ConcurrentHashMap<>();
     private final ExecutorService filmstripExecutor = Executors.newSingleThreadExecutor(runnable -> {
@@ -72,7 +61,6 @@ public class TimelineMediaService {
         filmstripExecutor.shutdownNow();
     }
 
-    /** cache/levels.bin, made now if missing. 404 until the clip's audio has been extracted. */
     public Path levels(UUID projectId, String clipId) {
         Clip clip = clipOf(projectId, clipId);
         String audioPath = clip.artifacts() == null ? null : clip.artifacts().audio16k();
@@ -130,7 +118,6 @@ public class TimelineMediaService {
         ClipFiles.commit(partial, target);
     }
 
-    /** RMS (0..1) to 0..255 over FLOOR_DB..0 dB. */
     private static int toLevel(double rms) {
         if (rms <= 0) {
             return 0;
@@ -139,7 +126,6 @@ public class TimelineMediaService {
         return (int) Math.round(Math.clamp((db - FLOOR_DB) / -FLOOR_DB, 0.0, 1.0) * 255);
     }
 
-    /** The filmstrip's layout and whether its image is ready; starts making it if it is not. 404 for audio clips. */
     public FilmstripResponse filmstrip(UUID projectId, String clipId) {
         Clip clip = clipOf(projectId, clipId);
         Path proxy = videoProxyOf(projectId, clip);
@@ -163,7 +149,6 @@ public class TimelineMediaService {
         return new FilmstripResponse(status, layout.intervalMs(), layout.count(), layout.columns(), layout.tileWidth(), TILE_HEIGHT);
     }
 
-    /** cache/filmstrip.jpg once it is made. */
     public Path filmstripImage(UUID projectId, String clipId) {
         clipOf(projectId, clipId);
         Path target = clipFiles.artifact(projectId, clipId, ClipFiles.FILMSTRIP);
@@ -198,7 +183,6 @@ public class TimelineMediaService {
         }
     }
 
-    /** One frame every intervalMs (at least 1 s, and at most MAX_FRAMES frames), each TILE_HEIGHT tall. */
     private static Layout layoutOf(ClipSource source) {
         long durationMs = source.durationMs() == null ? 0 : Math.max(0, source.durationMs());
         long intervalMs = Math.max(MIN_INTERVAL_MS, ceilTo(Math.ceilDiv(durationMs, MAX_FRAMES), MIN_INTERVAL_MS));

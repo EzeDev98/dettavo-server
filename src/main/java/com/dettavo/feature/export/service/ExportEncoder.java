@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Chooses the FFmpeg encoder options for an export format and quality. */
 @Component
 @RequiredArgsConstructor
 public class ExportEncoder {

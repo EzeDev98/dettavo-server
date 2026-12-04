@@ -23,7 +23,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Development-only checks of the process runner. Absent unless the dev profile is active. */
+/** Development endpoint that runs ffmpeg -version through the process runner. */
 @Profile("dev")
 @RestController
 @RequiredArgsConstructor

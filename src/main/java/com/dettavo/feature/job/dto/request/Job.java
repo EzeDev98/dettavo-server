@@ -11,13 +11,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.util.concurrent.Future;
 
-/**
- * One job in memory. It is changed by its own thread and by request threads, so every change and every
- * read of its state is synchronized; readers get a {@link JobResponse} snapshot.
- */
+/** One job in memory, with synchronized state, progress and time estimate. */
 public class Job {
 
-    /** Below this much progress the estimate is too noisy to show. */
     private static final double MINIMUM_PROGRESS_FOR_ESTIMATE = 0.02;
 
     private final UUID id = UUID.randomUUID();
@@ -37,7 +33,6 @@ public class Job {
     private Instant startedAt;
     private Instant finishedAt;
     private Future<?> future;
-    /** Where the ETA is measured from; see restartEstimate. */
     private Instant estimateFrom;
     private double estimateBase;
 
@@ -79,7 +74,6 @@ public class Job {
         this.queuePosition = queuePosition;
     }
 
-    /** QUEUED -> RUNNING. False if the job was cancelled while it waited. */
     public synchronized boolean start() {
         if (status != JobStatus.QUEUED) {
             return false;
@@ -91,7 +85,6 @@ public class Job {
         return true;
     }
 
-    /** QUEUED -> CANCELLED. False if the job has already started. */
     public synchronized boolean cancelIfQueued() {
         if (status != JobStatus.QUEUED) {
             return false;
@@ -118,7 +111,6 @@ public class Job {
         this.stage = stage;
     }
 
-    /** Measures the ETA from now on, for a job that skipped work already done, such as finished chunks. */
     synchronized void restartEstimate() {
         estimateFrom = Instant.now();
         estimateBase = progress;

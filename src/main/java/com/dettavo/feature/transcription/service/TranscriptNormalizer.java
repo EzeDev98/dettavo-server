@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Builds words from whisper tokens, drops non-speech spans and assigns word ids. */
 @Component
 public class TranscriptNormalizer {
 
@@ -41,7 +42,6 @@ public class TranscriptNormalizer {
         return withoutNonSpeech(words).stream().filter(word -> chunk.keeps(word.startMs())).toList();
     }
 
-    /** After every chunk is joined: fixed order and a minimum length. */
     public List<TimedWord> finish(List<TimedWord> joined) {
         List<TimedWord> ordered = new ArrayList<>(joined.size());
         long previousEnd = Long.MIN_VALUE;
@@ -64,7 +64,6 @@ public class TranscriptNormalizer {
         return result;
     }
 
-    /** Drops [BLANK_AUDIO], [MUSIC], (laughs) and the like, even when split across words, and words with no letter or digit. */
     static List<TimedWord> withoutNonSpeech(List<TimedWord> words) {
         List<TimedWord> kept = new ArrayList<>(words.size());
         for (int index = 0; index < words.size(); index++) {
@@ -98,7 +97,6 @@ public class TranscriptNormalizer {
         return trimmed.endsWith("]") || trimmed.endsWith(")") || (trimmed.endsWith("*") && trimmed.length() > 1);
     }
 
-    /** One word growing token by token. */
     private static final class WordBuilder {
 
         private final StringBuilder text;

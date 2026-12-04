@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+/** Paths and names of a project's export files and filter graph file. */
 @Component
 @RequiredArgsConstructor
 public class ExportFiles {
@@ -41,7 +42,6 @@ public class ExportFiles {
         return workspacePaths.resolveInside(workspacePaths.projectDirectory(projectId), name);
     }
 
-    /** A new export's path, named after the project with the time, so an export never overwrites an earlier one. */
     public Path newExport(UUID projectId, String projectName, ExportFormat format) {
         Path directory = directory(projectId);
         ClipFiles.createDirectories(directory);
@@ -49,7 +49,6 @@ public class ExportFiles {
         return workspacePaths.resolveInside(directory, name);
     }
 
-    /** Finished exports, newest first. Files still being written (.partial) are left out. */
     public List<Path> list(UUID projectId) {
         Path directory = directory(projectId);
         if (!Files.isDirectory(directory)) {
@@ -65,7 +64,6 @@ public class ExportFiles {
         }
     }
 
-    /** A finished export by its file name, which must be a plain name inside the exports folder. */
     public Path existing(UUID projectId, String fileName) {
         if (fileName == null || !fileName.equals(FileNameSanitizer.sanitize(fileName)) || fileName.endsWith(PARTIAL)) {
             throw new MediaNotFoundException("No export named " + fileName);

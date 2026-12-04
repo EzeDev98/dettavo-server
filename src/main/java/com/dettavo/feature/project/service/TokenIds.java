@@ -4,11 +4,11 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/** Parses the ids of word and pause tokens. */
 public final class TokenIds {
 
     private static final Pattern TOKEN = Pattern.compile("(c\\d{2,})/(?:(w\\d+)|g:start|g:(w\\d+))");
 
-    /** A parsed token id. wordId is null for a lead-in pause. */
     public record TokenId(String clipId, String wordId, boolean pause) {
     }
 

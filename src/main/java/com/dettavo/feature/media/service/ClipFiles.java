@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+/** Paths of a clip's source, cache and log files, and helpers for partial files. */
 @Component
 @RequiredArgsConstructor
 public class ClipFiles {
@@ -37,7 +38,6 @@ public class ClipFiles {
         return workspacePaths.resolveInside(projectStore.clipDirectory(projectId, clipId), SOURCE_FOLDER);
     }
 
-    /** The uploaded file, if the upload finished. */
     public Optional<Path> source(UUID projectId, String clipId) {
         Path directory = sourceDirectory(projectId, clipId);
         if (!Files.isDirectory(directory)) {
@@ -56,12 +56,10 @@ public class ClipFiles {
         return workspacePaths.resolveInside(projectStore.clipDirectory(projectId, clipId), CACHE_FOLDER);
     }
 
-    /** A cache file named in the clip's artifacts, such as cache/proxy.mp4. */
     public Path artifact(UUID projectId, String clipId, String relativePath) {
         return workspacePaths.resolveInside(projectStore.clipDirectory(projectId, clipId), relativePath);
     }
 
-    /** projects/<id>/logs/<jobId>.log, which gets every command a job runs and all its output. */
     public Path jobLog(UUID projectId, UUID jobId) {
         Path logs = workspacePaths.resolveInside(workspacePaths.projectDirectory(projectId), LOGS_FOLDER);
         createDirectories(logs);
@@ -84,7 +82,6 @@ public class ClipFiles {
         try {
             Files.deleteIfExists(file);
         } catch (IOException ignored) {
-            // Removed on the next startup.
         }
     }
 

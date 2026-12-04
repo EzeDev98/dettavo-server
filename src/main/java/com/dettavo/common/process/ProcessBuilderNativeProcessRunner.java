@@ -24,16 +24,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-/**
- * Runs a process with {@link ProcessBuilder} and an argument list, never {@code sh -c}.
- * <ul>
- *   <li>The environment is built explicitly: PATH from {@code app.tools.search-path}, plus HOME, USER, TMPDIR and LANG.</li>
- *   <li>Standard output and standard error are read continuously on virtual threads, so a full pipe never freezes the child.</li>
- *   <li>The last 200 standard-error lines are kept for ToolFailedException.</li>
- *   <li>Cancel or timeout: destroy, wait 3 seconds, then destroy forcibly, children included.</li>
- *   <li>The command and every output line go to the specification's log file.</li>
- * </ul>
- */
+/** Runs a process from an argument list with an explicit environment, draining and logging its output. */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -142,7 +133,6 @@ public class ProcessBuilderNativeProcessRunner implements NativeProcessRunner {
         return builder;
     }
 
-    /** destroy(), wait 3 seconds, then destroyForcibly() on the process and every descendant. */
     private static void stop(Process process) {
         List<ProcessHandle> descendants = process.descendants().toList();
         process.destroy();
@@ -165,7 +155,6 @@ public class ProcessBuilderNativeProcessRunner implements NativeProcessRunner {
                 onLine.accept(line);
             }
         } catch (IOException e) {
-            // The stream closes when the process is destroyed; nothing more to read.
         }
     }
 
@@ -186,7 +175,6 @@ public class ProcessBuilderNativeProcessRunner implements NativeProcessRunner {
         }
     }
 
-    /** The per-run log file; does nothing when no file was asked for. */
     private static final class ProcessLog implements AutoCloseable {
 
         private final BufferedWriter writer;
@@ -218,7 +206,6 @@ public class ProcessBuilderNativeProcessRunner implements NativeProcessRunner {
                 writer.newLine();
                 writer.flush();
             } catch (IOException e) {
-                // Logging must never stop the process.
             }
         }
 

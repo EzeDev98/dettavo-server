@@ -1,6 +1,6 @@
 package com.dettavo.feature.project.enums;
 
-/** MANUAL: a piece deleted on the timeline. SILENCE: the part of a silence longer than the project's max pause. */
+/** Whether a range cut was made by hand or found as a silence. */
 public enum RangeCutKind {
     MANUAL,
     SILENCE

@@ -30,6 +30,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
+/** Endpoints to create, list, open, rename and delete projects and to save their edits. */
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Projects", description = "Create, list, open, rename and delete projects, and save their edits")
@@ -56,8 +57,6 @@ public class ProjectController {
     @Operation(summary = "Open a project", description = "The full project.json. The ETag holds the edits revision for the next save.")
     public ResponseEntity<Project> get(@PathVariable UUID projectId) {
         Project project = projectService.get(projectId);
-        // no-store: the ETag is the edits revision, which a clip finishing does not change. A browser that kept this
-        // response would revalidate it with If-None-Match, get 304 and show the old clip states.
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).eTag(Revisions.tag(project)).body(project);
     }
 

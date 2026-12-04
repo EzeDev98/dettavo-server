@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
+/** Development endpoint that writes a clip's chunk audio files. */
 @Profile("dev")
 @RestController
 @RequiredArgsConstructor

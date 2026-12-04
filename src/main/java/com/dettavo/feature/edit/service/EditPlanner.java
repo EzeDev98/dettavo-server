@@ -30,15 +30,13 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+/** Turns a project's saved edits into the cuts and keep segments of its timeline. */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class EditPlanner {
 
-    // dettavo-client's editPlan.js uses the same two numbers: the browser's plan and this one must stay identical.
-    /** How far the edge of a removed word's cut may move to reach a quieter spot. */
     private static final int SNAP_REACH_MS = 40;
-    /** A spot counts as quiet when it is within this of the quietest one in reach: 3 dB in levels.bin steps. */
     private static final int SNAP_MARGIN = 13;
 
     private final ApplicationProperties properties;
@@ -67,7 +65,6 @@ public class EditPlanner {
         }
     }
 
-    /** The plan with cut edges moved onto quiet spots, from each clip's levels.bin. */
     public EditPlan plan(Project project) {
         Map<String, byte[]> levels = new HashMap<>();
         for (String clipId : project.edits().timeline()) {
@@ -146,7 +143,6 @@ public class EditPlanner {
         return durationMs == null ? 0 : Math.max(0, durationMs);
     }
 
-    /** The lead-in, then each word and the pause after it; the last pause runs to the clip's end. 2n + 1 tokens. */
     private static List<Token> tokensOf(Clip clip, long durationMs) {
         String clipId = clip.id();
         List<Word> words = clip.transcript().words();
@@ -193,7 +189,6 @@ public class EditPlanner {
             }
             Integer keepMs = token.word() ? null : trims.get(token.id());
             if (keepMs != null && token.endMs() - token.startMs() > keepMs) {
-                // keepMs is split between the two sides; an odd millisecond stays after the cut.
                 long keepBefore = keepMs / 2;
                 cuts.add(new PlannedCut(token.startMs() + keepBefore, token.endMs() - (keepMs - keepBefore), CutKind.TRIM, List.of(token.id())));
             }
@@ -246,7 +241,6 @@ public class EditPlanner {
         }
         long startMs = cut.startMs;
         long endMs = cut.endMs;
-        // An edge may move into the removed words by a quarter of them at most, so the two edges can never meet.
         long inward = (endMs - startMs) / 4;
         if (outwardBefore != null) {
             long target = Math.max(midpoint(outwardBefore), startMs - padMs);
@@ -265,10 +259,6 @@ public class EditPlanner {
         return cut;
     }
 
-    /**
-     * Where a cut's edge goes: targetMs when the sound there is already quiet, otherwise the middle of the nearest
-     * quiet frame between fromMs and toMs. The range never reaches into a kept word. levels spread evenly over the clip.
-     */
     private static long quietSpot(byte[] levels, long durationMs, long targetMs, long fromMs, long toMs) {
         if (levels == null || levels.length == 0 || durationMs <= 0) {
             return targetMs;
@@ -297,7 +287,6 @@ public class EditPlanner {
         return Math.round((best + 0.5) * frameMs);
     }
 
-    /** The middle of a pause: the furthest a cut's padding may reach into a kept pause, so it never touches a kept word. */
     private static long midpoint(Token token) {
         return token.startMs() + (token.endMs() - token.startMs()) / 2;
     }

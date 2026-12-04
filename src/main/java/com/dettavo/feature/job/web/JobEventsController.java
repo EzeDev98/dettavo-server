@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.UUID;
 
+/** Server-sent event streams for one job or for every job of a project. */
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Job events", description = "Server-sent events for one job or every job of a project")

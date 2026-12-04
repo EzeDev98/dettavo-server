@@ -39,6 +39,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/** Reads and writes project.json under a per-project lock. */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -54,12 +55,10 @@ public class ProjectStore {
     private final JsonMapper jsonMapper;
     private final Map<UUID, ReentrantLock> locks = new ConcurrentHashMap<>();
 
-    /** Times in project.json are kept to the second. */
     public static Instant now() {
         return Instant.now().truncatedTo(ChronoUnit.SECONDS);
     }
 
-    /** Writes a new project's folder and project.json. */
     public Project create(Project project) {
         return withLock(project.id(), () -> {
             createDirectories(workspacePaths.projectDirectory(project.id()));
@@ -76,7 +75,6 @@ public class ProjectStore {
         return withoutOrphans(read(file));
     }
 
-    /** Every project with a readable project.json. A project that cannot be read is skipped and logged. */
     public List<Project> list() {
         List<Project> projects = new ArrayList<>();
         List<Path> folders;
@@ -99,7 +97,6 @@ public class ProjectStore {
         return projects;
     }
 
-    /** Loads, changes and saves one project under its lock, and sets updatedAt. Nothing is written if change throws. */
     public Project update(UUID projectId, UnaryOperator<Project> change) {
         return withLock(projectId, () -> {
             Project changed = change.apply(load(projectId)).toBuilder().updatedAt(now()).build();
@@ -108,7 +105,6 @@ public class ProjectStore {
         });
     }
 
-    /** Deletes the project's whole folder: project.json, clips and exports. */
     public void delete(UUID projectId) {
         withLock(projectId, () -> {
             if (!Files.isRegularFile(projectFile(projectId))) {
@@ -119,7 +115,6 @@ public class ProjectStore {
         });
     }
 
-    /** Changes one clip under the project's lock and returns it as saved. 404 if the clip does not exist. */
     public Clip updateClip(UUID projectId, String clipId, UnaryOperator<Clip> change) {
         Project updated = update(projectId, project -> {
             Clip current = project.findClip(clipId).orElseThrow(() -> new ClipNotFoundException(projectId, clipId));
@@ -131,7 +126,6 @@ public class ProjectStore {
         return updated.findClip(clipId).orElseThrow(() -> new ClipNotFoundException(projectId, clipId));
     }
 
-    /** The folder of one clip, projects/<id>/clips/<clipId>. Refuses anything that is not a clip id. */
     public Path clipDirectory(UUID projectId, String clipId) {
         if (clipId == null || !CLIP_ID.matcher(clipId).matches()) {
             throw new IllegalArgumentException("Not a clip id: " + clipId);

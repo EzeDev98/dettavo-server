@@ -10,10 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 
-/**
- * The workspace on disk (~/Dettavo by default). Creates its folders on startup and resolves
- * every path from it, so no path built from an id or a name can point outside the workspace.
- */
+/** Creates the workspace folders and resolves every path inside the workspace. */
 @Slf4j
 @Component
 public class WorkspacePaths {
@@ -52,12 +49,10 @@ public class WorkspacePaths {
         return root.resolve(LOGS);
     }
 
-    /** The folder of one project. The id is a UUID, so it can never contain a path separator. */
     public Path projectDirectory(UUID projectId) {
         return requireInsideWorkspace(projectsDirectory().resolve(projectId.toString()));
     }
 
-    /** Resolves {@code parts} under {@code base} and refuses any result outside the workspace. */
     public Path resolveInside(Path base, String... parts) {
         Path path = base;
         for (String part : parts) {

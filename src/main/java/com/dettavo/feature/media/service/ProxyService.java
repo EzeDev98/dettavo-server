@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleConsumer;
 
+/** Builds the playback proxy of a clip: H.264 video with AAC audio, or AAC audio only. */
 @Service
 @RequiredArgsConstructor
 public class ProxyService {
@@ -20,7 +21,6 @@ public class ProxyService {
     private final FfmpegRunner ffmpegRunner;
     private final ApplicationProperties properties;
 
-    /** Returns false if cancelled. */
     public boolean build(Path source, Path target, boolean hasVideo, long durationMs, Path logFile,
                          CancellationToken cancellationToken, DoubleConsumer onProgress) {
         List<String> arguments = new ArrayList<>(List.of("-i", source.toString()));

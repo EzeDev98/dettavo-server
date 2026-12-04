@@ -15,18 +15,13 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Reads the tokens from whisper-cli's JSON output. */
 @Component
 @RequiredArgsConstructor
 public class WhisperJsonParser {
 
     private final JsonMapper jsonMapper;
 
-    /**
-     * One token. Times are milliseconds from the start of the chunk.
-     *
-     * @param dtwMs           the DTW time of the token, or -1 when whisper ran without --dtw
-     * @param firstInSegment  whisper's segments always start a new word
-     */
     public record Token(String text, long fromMs, long toMs, double probability, long dtwMs, boolean firstInSegment) {
     }
 
@@ -70,7 +65,6 @@ public class WhisperJsonParser {
                 }
                 long from = token.offsets().from() == null ? 0 : token.offsets().from();
                 long to = token.offsets().to() == null ? from : token.offsets().to();
-                // t_dtw is in 10 ms units; -1 means none.
                 long dtw = token.tDtw() == null || token.tDtw() < 0 ? -1 : token.tDtw() * 10;
                 tokens.add(new Token(token.text(), from, to, token.p() == null ? 0 : token.p(), dtw, first));
                 first = false;

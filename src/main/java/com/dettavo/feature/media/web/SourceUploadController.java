@@ -18,6 +18,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
+/** Endpoint that receives a clip's file as a raw request body. */
 @RestController
 @RequiredArgsConstructor
 @Tag(name = "Media", description = "Uploading, preparing and serving a clip's media")
@@ -39,7 +40,6 @@ public class SourceUploadController {
         return ResponseEntity.accepted().body(clip);
     }
 
-    /** The browser sends the name with encodeURIComponent, because a header can only carry ASCII. */
     private static String decode(String fileName) {
         if (fileName == null) {
             return null;

@@ -1,5 +1,5 @@
 package com.dettavo.feature.project.dto;
 
-/** The revision to send in If-Match on the next save. */
+/** The edits revision after a save. */
 public record SaveEditsResponse(long revision) {
 }

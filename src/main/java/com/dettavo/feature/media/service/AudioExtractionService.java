@@ -8,13 +8,13 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.function.DoubleConsumer;
 
+/** Extracts a clip's first audio stream as 16 kHz mono PCM. */
 @Service
 @RequiredArgsConstructor
 public class AudioExtractionService {
 
     private final FfmpegRunner ffmpegRunner;
 
-    /** Returns false if cancelled. */
     public boolean extract(Path source, Path target, long durationMs, Path logFile,
                            CancellationToken cancellationToken, DoubleConsumer onProgress) {
         List<String> arguments = List.of(

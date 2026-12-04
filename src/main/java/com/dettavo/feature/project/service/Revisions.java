@@ -2,7 +2,7 @@ package com.dettavo.feature.project.service;
 
 import com.dettavo.feature.project.dto.Project;
 
-/** The edits revision travels as the ETag on reads and comes back in If-Match on saves. */
+/** Converts the edits revision to an ETag and parses it from If-Match. */
 public final class Revisions {
 
     private Revisions() {
@@ -12,7 +12,6 @@ public final class Revisions {
         return String.valueOf(project.edits().revision());
     }
 
-    /** Accepts 7, "7" and W/"7". */
     public static long parseIfMatch(String ifMatch) {
         String value = ifMatch.strip();
         if (value.startsWith("W/")) {

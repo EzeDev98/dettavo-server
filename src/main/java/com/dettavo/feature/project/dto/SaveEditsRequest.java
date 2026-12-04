@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
+/** The whole edit state sent on a save. */
 public record SaveEditsRequest(
         @NotNull List<@NotBlank String> timeline,
         @NotNull List<@NotBlank String> removed,

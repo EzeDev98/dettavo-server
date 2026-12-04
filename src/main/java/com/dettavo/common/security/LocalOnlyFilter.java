@@ -22,17 +22,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Keeps the local server out of reach of other web pages the user visits. There is no pairing:
- * the server listens on loopback only, and these checks stand in its place.
- * <ul>
- *   <li>the Host header must name an allowed host with the server port (blocks DNS rebinding);</li>
- *   <li>POST, PUT, PATCH and DELETE must come from an allowed origin (blocks cross-site writes);</li>
- *   <li>OPTIONS preflights pass after the Host check, so CORS in WebConfig can answer them, and
- *       CORS keeps every other site from reading a response;</li>
- *   <li>every response carries nosniff and no-referrer.</li>
- * </ul>
- */
+/** Refuses requests with an unknown Host header and writes from an unknown origin. */
 @Slf4j
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)

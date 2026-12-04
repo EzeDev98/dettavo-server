@@ -26,6 +26,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+/** Creates, lists, opens, renames and deletes projects, and validates and saves their edits. */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -35,7 +36,6 @@ public class ProjectService {
     private final ApplicationProperties properties;
     private final ClipFiles clipFiles;
 
-    /** Home page cards, most recently changed first. */
     public List<ProjectSummaryResponse> list() {
         return projectStore.list().stream()
                 .map(ProjectSummaryResponse::from)
@@ -43,7 +43,6 @@ public class ProjectService {
                 .toList();
     }
 
-    /** An empty project: no clips, nothing on the timeline, the default padding. */
     public Project create(String name) {
         Instant now = ProjectStore.now();
         Project project = Project.builder()
@@ -96,7 +95,6 @@ public class ProjectService {
         log.info("Deleted project {}", projectId);
     }
 
-    /** Saves the whole edit state if expectedRevision is still the latest, and returns the project at revision + 1. */
     public Project saveEdits(UUID projectId, long expectedRevision, SaveEditsRequest request) {
         return projectStore.update(projectId, project -> {
             long currentRevision = project.edits().revision();

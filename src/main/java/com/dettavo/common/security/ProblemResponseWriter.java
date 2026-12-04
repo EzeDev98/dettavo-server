@@ -13,12 +13,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/**
- * Writes a ProblemDetail body from a servlet filter, where GlobalExceptionHandler cannot reach.
- * When the request comes from an allowed origin, the CORS headers are added too, so the
- * client can read the status (for example 403 for a refused origin) instead of
- * seeing a network error.
- */
+/** Writes a ProblemDetail body, with CORS headers, from inside a servlet filter. */
 @Component
 public class ProblemResponseWriter {
 

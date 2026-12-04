@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Groups words into paragraphs at sentence ends followed by a pause, or at a word limit. */
 @Component
 public class ParagraphBuilder {
 
@@ -35,7 +36,6 @@ public class ParagraphBuilder {
         return paragraphs;
     }
 
-    /** "done." and "right?" end a sentence, and so do "done.)" and "right?\"". */
     private static boolean endsSentence(String text) {
         String trimmed = text.replaceAll("[\"')\\]]+$", "");
         return trimmed.endsWith(".") || trimmed.endsWith("?") || trimmed.endsWith("!");

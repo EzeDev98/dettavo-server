@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/** CORS rules for /api: allowed origins, methods and headers. */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 

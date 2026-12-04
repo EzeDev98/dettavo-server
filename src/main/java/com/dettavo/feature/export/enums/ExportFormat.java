@@ -1,5 +1,6 @@
 package com.dettavo.feature.export.enums;
 
+/** The export formats, with their file extension, FFmpeg muxer and label. */
 public enum ExportFormat {
     MP4("mp4", "mp4", true, "mp4 video"),
     MP3("mp3", "mp3", false, "mp3 audio"),
@@ -21,7 +22,6 @@ public enum ExportFormat {
         return extension;
     }
 
-    /** The value of FFmpeg's -f, needed because the output is written to a .partial file first. */
     public String muxer() {
         return muxer;
     }
@@ -30,7 +30,6 @@ public enum ExportFormat {
         return video;
     }
 
-    /** As the job's stage shows it: "Encoding mp4 video". */
     public String label() {
         return label;
     }

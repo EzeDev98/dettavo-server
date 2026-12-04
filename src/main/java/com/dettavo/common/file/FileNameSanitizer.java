@@ -1,10 +1,6 @@
 package com.dettavo.common.file;
 
-/**
- * Turns any file name a user sends into one that is safe on disk and on a command line:
- * only letters, digits, dot, underscore, space and hyphen, at most 120 characters, with the
- * extension kept when the name is shortened.
- */
+/** Turns any file name into one that is safe on disk and on a command line. */
 public final class FileNameSanitizer {
 
     public static final int MAX_LENGTH = 120;
@@ -19,14 +15,12 @@ public final class FileNameSanitizer {
             return FALLBACK_NAME;
         }
 
-        // Keep only the last path segment, whichever separator the sender used.
         String name = fileName.substring(Math.max(fileName.lastIndexOf('/'), fileName.lastIndexOf('\\')) + 1);
 
         name = name.replaceAll("[^A-Za-z0-9._ -]", "_")
                 .replaceAll("_{2,}", "_")
                 .replaceAll(" {2,}", " ");
 
-        // No leading dots (hidden files, "..") and no trailing dots or spaces.
         name = name.replaceAll("^[. ]+", "").replaceAll("[. ]+$", "");
 
         if (name.isEmpty()) {

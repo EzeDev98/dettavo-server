@@ -1,5 +1,6 @@
 package com.dettavo.feature.job.enums;
 
+/** The states a job moves through. */
 public enum JobStatus {
     QUEUED,
     RUNNING,

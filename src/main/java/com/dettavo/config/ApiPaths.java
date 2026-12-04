@@ -1,5 +1,6 @@
 package com.dettavo.config;
 
+/** Every REST path the service exposes, defined once. */
 public final class ApiPaths {
 
     public static final String BASE = "/api/v1";

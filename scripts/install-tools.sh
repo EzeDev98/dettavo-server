@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Installs Dettavo's native tools: FFmpeg, whisper.cpp (whisper-cli) and the transcription model.
-# Safe to run again: anything already in place is skipped. Java 21 and Node 22 are checked, never installed.
+# Installs FFmpeg, whisper-cli and the speech model that Dettavo needs.
 set -euo pipefail
 
 WORKSPACE_DIR="${APP_WORKSPACE_DIR:-$HOME/Dettavo}"
